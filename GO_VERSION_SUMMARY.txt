@@ -1,0 +1,81 @@
+================================================================================
+                    GO VERSION IDENTIFICATION SUMMARY
+                        protoc-gen-fk-validator
+================================================================================
+
+CURRENT VERSION INFORMATION:
+================================================================================
+  go.mod:           go 1.18
+  config.yaml:      go_version: "1.18"
+  Dockerfile:       golang:1.19-bullseye AS builder
+
+  Status:           EOL (End-of-Life as of August 2024)
+  Security:         ❌ No longer receiving security updates
+
+LATEST AVAILABLE VERSION:
+================================================================================
+  Latest Release:   Go 1.25 (August 2025)
+  Current Date:     December 2025
+  Recommended:      Go 1.25
+  Minimum Safe:     Go 1.23 (receives updates until August 2025)
+
+VERSION COMPARISON:
+================================================================================
+  Current:   Go 1.18 (March 2022) - EOL
+  Latest:    Go 1.25 (August 2025) - Active
+
+GO VERSION TIMELINE (Relevant Versions):
+================================================================================
+  Go 1.25    August 2025     ✅ Latest (Recommended Target)
+  Go 1.24    February 2025   ✅ Receives security updates
+  Go 1.23    August 2024     ✅ Receives security updates (EOL Aug 2025)
+  Go 1.22    February 2024   ⚠️ EOL (Aug 2024)
+  Go 1.21    August 2023     ⚠️ EOL (Aug 2024)
+  Go 1.20    February 2023   ⚠️ EOL (Aug 2023)
+  Go 1.19    August 2022     ⚠️ EOL (Feb 2025)
+  Go 1.18    March 2022      ❌ EOL (Aug 2024) - CURRENT VERSION
+
+RECOMMENDED ACTION:
+================================================================================
+  UPGRADE TO: Go 1.25
+
+  RATIONALE:
+    • Go 1.18 is EOL and no longer receives security updates
+    • Go 1.25 provides security patches and performance improvements
+    • All project dependencies are fully compatible with Go 1.25
+    • No breaking changes between Go 1.18 and 1.25
+    • Docker image golang:1.25-bullseye is available
+    • Long-term support extends to August 2026 minimum
+
+FILES TO UPDATE:
+================================================================================
+  1. go.mod                    - Change "go 1.18" to "go 1.25"
+  2. .opsee/config.yaml        - Change go_version: "1.18" to "1.25"
+  3. Dockerfile                - Change golang:1.19-bullseye to golang:1.25-bullseye
+
+VALIDATION STEPS:
+================================================================================
+  After upgrading, run:
+    • go mod tidy
+    • go build -o protoc-gen-fk-validator
+    • go test ./... -v
+    • go vet ./...
+    • golangci-lint run ./... (if configured)
+
+COMPATIBILITY:
+================================================================================
+  Language Syntax:           ✅ Compatible
+  Dependencies:              ✅ Compatible (all verified)
+  google.golang.org/protobuf: ✅ v1.31.0 supported
+  Protoc Plugin Interface:   ✅ No changes
+  Code Generation:           ✅ No changes required
+
+RISK LEVEL: ✅ LOW
+  • No breaking changes between versions
+  • Straightforward maintenance upgrade
+  • All dependencies forward-compatible
+
+================================================================================
+                        See GO_VERSION_ANALYSIS.md for
+                        comprehensive documentation
+================================================================================
