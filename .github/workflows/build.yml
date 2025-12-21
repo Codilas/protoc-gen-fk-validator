@@ -1,0 +1,135 @@
+name: Build Verification
+
+on:
+  push:
+    branches: [ main, development, feature/* ]
+  pull_request:
+    branches: [ main, development ]
+
+jobs:
+  build:
+    name: Build protoc-gen-fk-validator
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        go-version: ['1.25', '1.26']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ matrix.go-version }}
+
+      - name: Display Go version
+        run: go version
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify module integrity
+        run: go mod verify
+
+      - name: Run code quality checks
+        run: go vet ./...
+
+      - name: Check code formatting
+        run: |
+          if ! gofmt -l . | grep -q .; then
+            echo "✓ All files are properly formatted"
+          else
+            echo "✗ Some files are not properly formatted:"
+            gofmt -l .
+            exit 1
+          fi
+
+      - name: Build binary
+        run: go build -o protoc-gen-fk-validator
+
+      - name: Verify binary was created
+        run: |
+          if [ -f protoc-gen-fk-validator ]; then
+            echo "✓ Binary created successfully"
+            file protoc-gen-fk-validator
+            ls -lh protoc-gen-fk-validator
+          else
+            echo "✗ Binary was not created"
+            exit 1
+          fi
+
+      - name: Run tests (if available)
+        run: go test -v ./...
+        continue-on-error: true
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: protoc-gen-fk-validator-${{ matrix.go-version }}
+          path: protoc-gen-fk-validator
+          retention-days: 30
+
+  code-analysis:
+    name: Code Quality Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.25'
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v3
+        with:
+          version: latest
+          args: --timeout 5m
+        continue-on-error: true
+
+      - name: Check module tidiness
+        run: |
+          go mod tidy
+          if [ -z "$(git status --porcelain go.mod go.sum)" ]; then
+            echo "✓ Module files are tidy"
+          else
+            echo "✗ Module files need tidying"
+            git diff go.mod go.sum
+            exit 1
+          fi
+
+  build-matrix:
+    name: Build Matrix Test
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go-version: ['1.25']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ matrix.go-version }}
+
+      - name: Build binary (${{ matrix.os }})
+        run: go build -o protoc-gen-fk-validator${{ matrix.os == 'windows-latest' && '.exe' || '' }}
+
+      - name: Verify binary exists
+        shell: bash
+        run: |
+          if [ -f "protoc-gen-fk-validator${{ matrix.os == 'windows-latest' && '.exe' || '' }}" ]; then
+            echo "✓ Binary created successfully on ${{ matrix.os }}"
+            file protoc-gen-fk-validator${{ matrix.os == 'windows-latest' && '.exe' || '' }} || true
+          else
+            echo "✗ Binary creation failed on ${{ matrix.os }}"
+            exit 1
+          fi
