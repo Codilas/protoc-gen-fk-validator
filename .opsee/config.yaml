@@ -1,60 +1,60 @@
 codebase_map:
-    apps:
-        - entry_point: main.go
-          name: protoc-gen-fk-validator
-          purpose: Protoc plugin binary that processes .proto files and generates FK validation code
-          type: CLI Tool
-    config_files:
-        - go.mod
-        - go.sum
-        - Dockerfile
     packages:
-        - name: fk
-          path: fk/
-          purpose: Core plugin logic for generating GetForeignKeys methods and handling FK field options
+        - fk: Code generation logic for GetForeignKeys methods
+    shared:
+        - protobuf definitions: Proto message parsing and AST manipulation
+        - code generation: Template-based code output for multiple Go types
+    structure:
+        main: main.go - Entry point for the protoc plugin, handles code generation for foreign key extraction
+        plugin: fk/ - Core plugin logic and code generation templates
 conventions:
-    field_option: Use [(fk.foreign_key) = "relation_name"] on uint32 fields to mark foreign keys
-    naming: CamelCase for generated method names, snake_case for relation names in maps
-    output: Methods return map[string][]uint32 structure
-    proto_syntax: Generate GetForeignKeys{MessageType}() methods for each message with FK fields
+    code_generation:
+        - Parse proto messages for foreign_key options
+        - Generate methods on message types
+        - Return structured maps with consistent format
+    naming:
+        - Functions: GetForeignKeys{MessageTypeName}() format
+        - Fields: Use snake_case for proto field names, map keys use relation names
+        - Messages: Use PascalCase for proto message types
+    patterns:
+        - Option usage: Apply (fk.foreign_key) = "relation_name" to fields needing extraction
+        - Return type: map[string][]uint32 for relation names to ID arrays
+        - Supported types: uint32 (expandable for other numeric types)
 development:
-    build: go build -o protoc-gen-fk-validator ./
-    local_testing: Build plugin and test with sample proto files containing (fk.foreign_key) field options
-    plugin_integration: Copy binary to protoc plugins directory, use with 'protoc --fk-validator_out=.'
+    build: go build -o protoc-gen-fk-validator
+    install: go install github.com/codilas/protoc-gen-fk-validator@latest
+    plugin_usage: Add fk.foreign_key option to proto message fields, then run protoc with this plugin
     setup:
-        - Install Go 1.18 or higher
-        - Run 'go mod download' to fetch dependencies
+        - Install Go 1.18 or later
+        - Run go mod download to fetch dependencies
 project:
-    description: Proto compiler plugin that generates code to extract and return foreign key relations and their IDs from protobuf messages
+    description: Protocol Buffers compiler plugin that generates code to extract and return maps of relation names and their foreign key IDs from proto messages
+    go_version: "1.18"
     language: Go
     name: protoc-gen-fk-validator
-    repository: github.com/codilas/protoc-gen-fk-validator
-    type: Protocol Buffer Compiler Plugin
+    type: protoc-plugin
 purpose:
     architecture:
-        - Plugin-based: Implements protoc code generation plugin interface
-        - Field option driven: Uses (fk.foreign_key) custom field option syntax
-        - Method generation: Creates GetForeignKeys{TYPE}() methods on generated messages
-    goals:
-        - Generate foreign key relation extraction code for protobuf messages
-        - Enable proto messages to declare foreign key relationships via field options
-        - Provide runtime access to all foreign keys organized by relation name
+        - Plugin architecture: Integrates with protoc compiler pipeline
+        - Code generation pattern: Analyzes proto AST, generates Go methods
+        - Mapping pattern: Extracts foreign keys into relation maps
+    goal: Provide a protoc compiler plugin that automatically generates foreign key extraction methods for proto messages
     key_features:
-        - Custom proto field option support via fk.foreign_key
-        - Automatic method generation for FK extraction
-        - Returns map[string][]uint32 of relation names to ID lists
-        - Currently supports uint32 foreign key types
+        - Custom fk.foreign_key field option for proto messages
+        - Automatic GetForeignKeys{TYPE}() method generation
+        - Returns map of relation names to foreign key ID arrays
+        - Type-safe code generation
 tech_stack:
-    build_tool: Protocol Buffer Compiler (protoc)
     container: Docker
     dependencies:
-        - github.com/golang/protobuf v1.5.0
-        - google.golang.org/protobuf v1.31.0
-        - golang.org/x/text v0.3.7
+        - github.com/golang/protobuf v1.5.0 - Legacy protobuf support
+        - google.golang.org/protobuf v1.31.0 - Modern protobuf implementation
+        - golang.org/x/text v0.3.7 - Text encoding utilities
+    framework: google.golang.org/protobuf v1.31.0
     language: Go 1.18+
-    package_manager: Go modules
+    package_manager: Go modules (go.mod)
 verification:
-    build: go build -o protoc-gen-fk-validator ./
-    docker_build: docker build -t protoc-gen-fk-validator:latest .
-    lint: go vet ./...
-    test: go test ./...
+    build: go build -o protoc-gen-fk-validator
+    lint: golangci-lint run ./... (if configured)
+    test: go test ./... -v
+    typecheck: go vet ./...
