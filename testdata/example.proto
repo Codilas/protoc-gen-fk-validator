@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package example;
+
+option java_multiple_files = true;
+option go_package = "github.com/codilas/protoc-gen-fk-validator/testdata";
+
+import "fk/foreign_key.proto";
+
+// User message demonstrating foreign key usage
+message User {
+  uint32 id = 1;
+  string name = 2;
+  uint32 role_id = 3 [(fk.foreign_key) = "roles"];
+  uint32 department_id = 4 [(fk.foreign_key) = "departments"];
+  repeated uint32 team_ids = 5 [(fk.foreign_key) = "teams"];
+}
+
+// Product message with foreign keys
+message Product {
+  uint32 id = 1;
+  string name = 2;
+  uint32 category_id = 3 [(fk.foreign_key) = "categories"];
+  uint32 supplier_id = 4 [(fk.foreign_key) = "suppliers"];
+}
+
+// Order message demonstrating complex foreign key relationships
+message Order {
+  uint32 id = 1;
+  uint32 user_id = 2 [(fk.foreign_key) = "users"];
+  repeated uint32 product_ids = 3 [(fk.foreign_key) = "products"];
+  uint32 warehouse_id = 4 [(fk.foreign_key) = "warehouses"];
+  string status = 5;
+}
+
+// Message with no foreign keys (for testing basic code generation)
+message Config {
+  string setting = 1;
+  int32 value = 2;
+}
