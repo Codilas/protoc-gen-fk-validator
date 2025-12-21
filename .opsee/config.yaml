@@ -29,7 +29,7 @@ development:
         - Run go mod download to fetch dependencies
 project:
     description: Protocol Buffers compiler plugin that generates code to extract and return maps of relation names and their foreign key IDs from proto messages
-    go_version: "1.18"
+    go_version: "1.25"
     language: Go
     name: protoc-gen-fk-validator
     type: protoc-plugin

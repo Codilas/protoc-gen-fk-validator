@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-FROM golang:1.19-bullseye AS builder
+FROM golang:1.25-bullseye AS builder
 
 COPY . /src/fk-validator
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64
