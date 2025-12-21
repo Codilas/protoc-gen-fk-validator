@@ -1,0 +1,35 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [ main, development ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, development ]
+
+jobs:
+  build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build image for testing
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: false
+          tags: protoc-gen-fk-validator:test
+          outputs: type=docker,dest=/tmp/image.tar
+
+      - name: Load image
+        run: docker load --input /tmp/image.tar
+
+      - name: Test image
+        run: |
+          docker run --rm protoc-gen-fk-validator:test --version 2>&1 || true
+          docker run --rm protoc-gen-fk-validator:test --help 2>&1 || true

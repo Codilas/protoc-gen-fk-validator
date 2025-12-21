@@ -1,0 +1,61 @@
+name: Version Verification
+
+on:
+  push:
+    branches: [ main, development ]
+  pull_request:
+    branches: [ main, development ]
+
+jobs:
+  verify-versions:
+    name: Verify Version Consistency
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract Go version from go.mod
+        id: go_mod_version
+        run: |
+          GO_VERSION=$(grep "^go " go.mod | awk '{print $2}')
+          echo "version=$GO_VERSION" >> $GITHUB_OUTPUT
+          echo "Go version from go.mod: $GO_VERSION"
+
+      - name: Extract Go version from Dockerfile
+        id: dockerfile_version
+        run: |
+          GO_VERSION=$(grep "FROM golang:" Dockerfile | sed 's/FROM golang:\([0-9.]*\).*/\1/')
+          echo "version=$GO_VERSION" >> $GITHUB_OUTPUT
+          echo "Go version from Dockerfile: $GO_VERSION"
+
+      - name: Compare versions
+        run: |
+          GO_MOD_VERSION="${{ steps.go_mod_version.outputs.version }}"
+          DOCKERFILE_VERSION="${{ steps.dockerfile_version.outputs.version }}"
+
+          echo "go.mod version: $GO_MOD_VERSION"
+          echo "Dockerfile version: $DOCKERFILE_VERSION"
+
+          # Extract major.minor for comparison (e.g., 1.19 from 1.19.x)
+          GO_MOD_MAJOR_MINOR=$(echo $GO_MOD_VERSION | sed 's/\.[0-9]*$//')
+          DOCKERFILE_MAJOR_MINOR=$(echo $DOCKERFILE_VERSION | sed 's/\.[0-9]*$//')
+
+          if [ "$GO_MOD_MAJOR_MINOR" = "$DOCKERFILE_MAJOR_MINOR" ]; then
+            echo "✓ Versions match: $GO_MOD_MAJOR_MINOR"
+          else
+            echo "⚠ Version mismatch detected:"
+            echo "  go.mod: $GO_MOD_VERSION (expects $GO_MOD_MAJOR_MINOR.x)"
+            echo "  Dockerfile: $DOCKERFILE_VERSION"
+            echo "  Consider updating one of these files for consistency."
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ steps.go_mod_version.outputs.version }}
+
+      - name: Verify build
+        run: |
+          go build -o protoc-gen-fk-validator ./
+          echo "✓ Build successful with Go ${{ steps.go_mod_version.outputs.version }}"
