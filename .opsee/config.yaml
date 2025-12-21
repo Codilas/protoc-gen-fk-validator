@@ -25,11 +25,11 @@ development:
     install: go install github.com/codilas/protoc-gen-fk-validator@latest
     plugin_usage: Add fk.foreign_key option to proto message fields, then run protoc with this plugin
     setup:
-        - Install Go 1.18 or later
+        - Install Go 1.25 or later
         - Run go mod download to fetch dependencies
 project:
     description: Protocol Buffers compiler plugin that generates code to extract and return maps of relation names and their foreign key IDs from proto messages
-    go_version: "1.18"
+    go_version: "1.25"
     language: Go
     name: protoc-gen-fk-validator
     type: protoc-plugin
@@ -51,7 +51,7 @@ tech_stack:
         - google.golang.org/protobuf v1.31.0 - Modern protobuf implementation
         - golang.org/x/text v0.3.7 - Text encoding utilities
     framework: google.golang.org/protobuf v1.31.0
-    language: Go 1.18+
+    language: Go 1.25+
     package_manager: Go modules (go.mod)
 verification:
     build: go build -o protoc-gen-fk-validator
