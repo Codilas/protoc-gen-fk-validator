@@ -1,4 +1,4 @@
-.PHONY: help build verify clean test vet fmt install download verify-deps
+.PHONY: help build verify clean test vet fmt install download verify-deps docker-test docker-build-test docker-integration-test
 
 # Variables
 BINARY_NAME=protoc-gen-fk-validator
@@ -24,6 +24,9 @@ help:
 	@echo "  make fmt-fix            - Fix code formatting"
 	@echo "  make clean              - Clean build artifacts"
 	@echo "  make install            - Install the binary"
+	@echo "  make docker-build-test  - Test Docker image build with Go 1.25 (shell)"
+	@echo "  make docker-test        - Test Docker build with Go 1.25 (Go version)"
+	@echo "  make docker-integration-test - Full Docker integration test pipeline"
 	@echo "  make help               - Show this help message"
 	@echo ""
 
@@ -105,3 +108,18 @@ tidy:
 	@echo "Tidying dependencies..."
 	@$(GOMOD) tidy
 	@echo "✓ Dependencies tidied"
+
+# Docker build test (shell script)
+docker-build-test:
+	@echo "Running Docker build test..."
+	@bash test_docker_build.sh
+
+# Docker test (Go version)
+docker-test:
+	@echo "Running Docker build verification tests..."
+	@$(GO) run docker_build_test.go test_build.go
+
+# Docker integration test (comprehensive pipeline)
+docker-integration-test:
+	@echo "Running Docker integration test..."
+	@bash test_docker_integration.sh
