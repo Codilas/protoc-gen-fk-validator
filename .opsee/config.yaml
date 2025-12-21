@@ -22,7 +22,7 @@ development:
     local_testing: Build plugin and test with sample proto files containing (fk.foreign_key) field options
     plugin_integration: Copy binary to protoc plugins directory, use with 'protoc --fk-validator_out=.'
     setup:
-        - Install Go 1.18 or higher
+        - Install Go 1.19 or higher
         - Run 'go mod download' to fetch dependencies
 project:
     description: Proto compiler plugin that generates code to extract and return foreign key relations and their IDs from protobuf messages
@@ -51,7 +51,7 @@ tech_stack:
         - github.com/golang/protobuf v1.5.0
         - google.golang.org/protobuf v1.31.0
         - golang.org/x/text v0.3.7
-    language: Go 1.18+
+    language: Go 1.19+
     package_manager: Go modules
 verification:
     build: go build -o protoc-gen-fk-validator ./
