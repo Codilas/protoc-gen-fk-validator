@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package test;
+
+option go_package = "github.com/codilas/protoc-gen-fk-validator/testdata";
+
+import "fk/foreign_key.proto";
+
+// TestMessage is a simple test message with foreign keys
+message TestMessage {
+  uint32 id = 1;
+  string name = 2;
+  uint32 user_id = 3 [(fk.foreign_key) = "users"];
+  uint32 organization_id = 4 [(fk.foreign_key) = "organizations"];
+}
+
+// TestMessageMultiple tests handling of multiple foreign keys on same relation
+message TestMessageMultiple {
+  uint32 id = 1;
+  uint32 owner_id = 2 [(fk.foreign_key) = "users"];
+  uint32 creator_id = 3 [(fk.foreign_key) = "users"];
+  uint32 company_id = 4 [(fk.foreign_key) = "companies"];
+}
+
+// TestMessageWithList tests handling of repeated fields with foreign keys
+message TestMessageWithList {
+  uint32 id = 1;
+  repeated uint32 user_ids = 2 [(fk.foreign_key) = "users"];
+  repeated uint32 group_ids = 3 [(fk.foreign_key) = "groups"];
+}
+
+// TestMessageWithoutFK tests message without foreign keys
+message TestMessageWithoutFK {
+  uint32 id = 1;
+  string name = 2;
+  string email = 3;
+}
