@@ -1,4 +1,3 @@
-
 # protoc-gen-fk-validator
 Simple proto compiler plugin that generates code to return maps with relation names and all ids for those relations
 
