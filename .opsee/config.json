@@ -1,0 +1,133 @@
+{
+  "version": "1.0",
+  "project": {
+    "name": "protoc-gen-fk-validator",
+    "description": "A Protocol Buffers compiler plugin that generates foreign key validation methods for proto messages.",
+    "type": "cli"
+  },
+  "tech_stack": {
+    "primary_language": "go",
+    "languages": [
+      {
+        "name": "go",
+        "version": "1.18",
+        "files": [
+          "*.go",
+          "**/*.go"
+        ]
+      },
+      {
+        "name": "protobuf",
+        "files": [
+          "*.proto",
+          "**/*.proto"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "google.golang.org/protobuf",
+        "version": "1.31.0",
+        "type": "protobuf"
+      },
+      {
+        "name": "github.com/golang/protobuf",
+        "version": "1.5.0",
+        "type": "protobuf"
+      },
+      {
+        "name": "golang.org/x/text",
+        "version": "0.3.7",
+        "type": "utility"
+      }
+    ],
+    "infrastructure": [
+      {
+        "type": "docker"
+      }
+    ]
+  },
+  "structure": {
+    "source_dirs": [
+      {
+        "path": ".",
+        "purpose": "main application code"
+      },
+      {
+        "path": "fk",
+        "purpose": "protobuf definitions and generated code"
+      }
+    ],
+    "config_files": [
+      {
+        "path": "go.mod",
+        "type": "go_module"
+      },
+      {
+        "path": "Dockerfile",
+        "type": "docker"
+      },
+      {
+        "path": ".opsee/config.yaml",
+        "type": "configuration"
+      }
+    ],
+    "entry_points": [
+      {
+        "path": "main.go",
+        "type": "main"
+      }
+    ]
+  },
+  "patterns": {
+    "architecture": "monolith",
+    "api_style": "protobuf"
+  },
+  "commands": {
+    "install": "go mod download",
+    "build": "go build -o protoc-gen-fk-validator",
+    "dev": "go run main.go"
+  },
+  "conventions": {
+    "naming": {
+      "files": "snake_case",
+      "functions": "camelCase"
+    },
+    "imports": {
+      "style": "absolute"
+    }
+  },
+  "documentation": {},
+  "dependencies": {
+    "critical": [
+      {
+        "name": "google.golang.org/protobuf",
+        "purpose": "protobuf compiler plugin framework"
+      },
+      {
+        "name": "golang.org/x/text",
+        "purpose": "text processing and case conversion"
+      }
+    ]
+  },
+  "agent_hints": {
+    "code_style": "functional",
+    "test_framework": "none",
+    "preferred_patterns": [
+      "protobuf plugin development",
+      "code generation",
+      "reflection-based parsing"
+    ],
+    "avoid": [
+      "modifying generated protobuf files",
+      "breaking protoc plugin interface"
+    ],
+    "notes": [
+      "This is a protoc plugin that must implement the protogen.Plugin interface",
+      "Generated files follow the pattern *.pb.fk.go",
+      "Plugin processes protobuf field options to generate foreign key validation methods",
+      "Docker image uses scratch base for minimal size",
+      "Plugin generates methods like GetForeignKeysUint32() that return map[string][]uint32"
+    ]
+  }
+}
