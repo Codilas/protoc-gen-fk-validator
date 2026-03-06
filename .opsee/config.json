@@ -1,0 +1,137 @@
+{
+  "version": "1.0",
+  "project": {
+    "name": "protoc-gen-fk-validator",
+    "description": "Protocol Buffers compiler plugin that generates code to validate and extract foreign key relationships from proto messages.",
+    "type": "cli"
+  },
+  "tech_stack": {
+    "primary_language": "go",
+    "languages": [
+      {
+        "name": "go",
+        "version": "1.18",
+        "files": [
+          "*.go",
+          "**/*.go"
+        ]
+      },
+      {
+        "name": "protobuf",
+        "files": [
+          "*.proto",
+          "**/*.proto"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "protogen",
+        "type": "code-generation"
+      },
+      {
+        "name": "protobuf",
+        "type": "serialization"
+      }
+    ],
+    "infrastructure": [
+      {
+        "type": "docker"
+      }
+    ]
+  },
+  "structure": {
+    "source_dirs": [
+      {
+        "path": ".",
+        "purpose": "main application code"
+      },
+      {
+        "path": "fk",
+        "purpose": "protobuf definitions and generated code"
+      }
+    ],
+    "config_files": [
+      {
+        "path": "go.mod",
+        "type": "go-module"
+      },
+      {
+        "path": "go.sum",
+        "type": "go-dependencies"
+      },
+      {
+        "path": "Dockerfile",
+        "type": "container"
+      },
+      {
+        "path": ".opsee/config.yaml",
+        "type": "opsee-config"
+      }
+    ],
+    "entry_points": [
+      {
+        "path": "main.go",
+        "type": "cli"
+      }
+    ]
+  },
+  "patterns": {
+    "architecture": "plugin",
+    "api_style": "protobuf-plugin",
+    "testing_approach": "unit"
+  },
+  "commands": {
+    "install": "go install",
+    "build": "go build",
+    "test": "go test ./...",
+    "dev": "go run main.go"
+  },
+  "conventions": {
+    "naming": {
+      "files": "snake_case",
+      "components": "PascalCase",
+      "functions": "camelCase"
+    },
+    "imports": {
+      "style": "absolute"
+    }
+  },
+  "documentation": {},
+  "dependencies": {
+    "critical": [
+      {
+        "name": "google.golang.org/protobuf",
+        "purpose": "protobuf runtime and code generation"
+      },
+      {
+        "name": "github.com/golang/protobuf",
+        "purpose": "legacy protobuf support"
+      },
+      {
+        "name": "golang.org/x/text",
+        "purpose": "text processing and case conversion"
+      }
+    ]
+  },
+  "agent_hints": {
+    "code_style": "functional",
+    "test_framework": "go-test",
+    "preferred_patterns": [
+      "code-generation",
+      "plugin-architecture",
+      "protobuf-extensions"
+    ],
+    "avoid": [
+      "modifying generated files",
+      "breaking protobuf compatibility"
+    ],
+    "notes": [
+      "This is a protoc plugin that generates foreign key validation methods",
+      "Generated files should have .pb.fk.go suffix",
+      "Plugin processes protobuf field options to extract foreign key metadata",
+      "Currently only supports uint32 type fields",
+      "Generated methods return map[string][]type for relation mapping"
+    ]
+  }
+}
